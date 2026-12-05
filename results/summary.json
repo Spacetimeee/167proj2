@@ -1,0 +1,31 @@
+{
+  "season": 2025,
+  "pitches_raw": 712528,
+  "pitches_after_walkoff_filter": 687317,
+  "pitches_modeled": 683277,
+  "games": 2430,
+  "min_cell": 30,
+  "states": 288,
+  "states_usable": 182,
+  "states_identified": 162,
+  "share_pitches_usable": 0.9585292641198225,
+  "share_pitches_identified": 0.9222731044656852,
+  "league": {
+    "q": 0.5052050632466774,
+    "sZ": 0.6832978357532817,
+    "sC": 0.27321954453255576
+  },
+  "weighted_p_obs": 0.705039145610363,
+  "weighted_p_edge": 0.7690501043632508,
+  "p_star_pooled": 0.532,
+  "p_star_pooled_incl_degenerate": 0.532,
+  "p_star_pooled_min100": 0.521,
+  "states_identified_min100": 96,
+  "share_pitches_identified_min100": 0.8449047750765795,
+  "p_star_pooled_count_games": 0.524,
+  "counts_identified_count_games": 10,
+  "share_pitches_identified_count_games": 0.9687901100139474,
+  "weighted_pitcher_gain_per100": 2.2465955471469012,
+  "weighted_batter_gain_per100": 0.8866115718042143,
+  "share_pitcher_prefers_zone": 0.8915810737150369
+}

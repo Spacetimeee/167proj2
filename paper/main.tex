@@ -1,0 +1,492 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage[round]{natbib}
+\usepackage[section]{placeins}
+
+\input{tables/numbers.tex}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\captionsetup{font=small,labelfont=bf}
+
+\title{Seeing Strikes: A Perception Game of Pitch Location\\and Swing Decisions in Major League Baseball}
+\author{Andrew Belezzuoli, Anirudh Iyer, Gaspard Robo,\\Armaan Thadwal, Mario Truong, Austin Xu}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We model each pitch as a zero-sum game between a pitcher, who throws in the strike zone or outside it as a
+\emph{chase} pitch, and a batter, who swings or takes after seeing a noisy signal of the pitch location.
+The batter reads the location correctly with probability $p$. Payoffs are measured in runs using
+run expectancy estimated from all \NRaw{} regular-season pitches of the 2025 MLB season, separately for every game state
+(count, outs and runners on base). One of the batter's four signal-contingent strategies is never worth playing, so each
+state reduces to a small game we solve graphically. The way batters mix strategies in that game also gives an estimate of
+perception that is robust to count-dependent swing tendencies. Batters' directly observed accuracy is $p_{obs}=\PObs$,
+and the perception implied by their mixing is $p_{mix}=\PEdge$.
+The perception that makes equilibrium play look most like MLB is much lower, $p^*=\PStar$,
+close to the boundary of uninformative perception. In every count we can analyze, equilibrium pitchers throw more strikes than MLB
+pitchers do for every $p$, and in most counts equilibrium batters also chase more than MLB batters for every $p$. Measured against the model, observed pitcher behavior leaves
+\PitcherGain{} runs per 100 pitches on the table and observed batter behavior \BatterGain. We argue that
+this gap reflects heterogeneity in pitch quality, which a binary zone model cannot capture, more than
+genuine mistakes.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Every pitch is a small strategic contest. The pitcher would like to throw balls that the batter swings at and
+strikes that the batter takes; the batter would like the reverse. If batters could see perfectly where every
+pitch will cross the plate, pitchers would gain nothing from throwing outside the zone. Chase pitches
+exist only because batters' perception is imperfect. This paper asks two questions. How good are major-league
+batters at telling strikes from balls? And how close is observed MLB play to the equilibrium of a game in which
+that perception is the only source of uncertainty?
+
+Our model is deliberately minimal. In each game state (count, outs and runners on base) the pitcher chooses zone ($Z$)
+or chase ($C$); the batter receives a signal that is correct with probability $p$ and chooses an action conditional on it.
+Payoffs come from run expectancy: the change in expected runs caused by each pitch outcome, which we estimate from
+Statcast data separately for every game state. The setup is similar in spirit to work that tests mixed-strategy
+equilibrium with sports data, including penalty kicks \citep{chiappori}, tennis serves \citep{walker}, and
+pitch selection in baseball \citep{kovash,weinsteingould}. Its information structure is that of signal detection
+theory \citep{greenswets}.
+
+The rest of the paper proceeds as follows. Section~\ref{sec:model} sets up the game and shows that one of the batter's four
+strategies is never worth playing, which leaves a small zero-sum game with a simple graphical solution. Section~\ref{sec:payoffs}
+computes the payoffs for each of the 288 combinations of count, outs and base state. In hitter's counts, especially with runners
+on, swinging at an average zone pitch is often no better than taking it, so the batter has a dominant strategy and $p$ plays no
+role there. Section~\ref{sec:solve} solves the game. Section~\ref{sec:perception} estimates $p$ from batters' swing behavior, and
+Section~\ref{sec:equilibrium} finds the $p$ whose equilibrium most closely resembles MLB, looks at how the number of outs changes
+the equilibrium, and measures how far observed play is from a best response for each side. Section~\ref{sec:robust} checks
+robustness, and Section~\ref{sec:discussion} discusses the results.
+
+%======================================================================
+\section{The perception game}\label{sec:model}
+%======================================================================
+
+\subsection{Payoffs}
+Each game state (the count, the number of outs and which bases are occupied) is its own game. In it the pitcher throws in
+the zone ($Z$) or a chase pitch ($C$); the batter swings ($S$) or takes ($T$). The batter's payoff, in runs, is
+
+\begin{center}
+\begin{tabular}{c|cc}
+ & $Z$ & $C$ \\ \hline
+$S$ & $a$ & $b$ \\
+$T$ & $c$ & $d$
+\end{tabular}
+\end{center}
+
+\noindent and the pitcher's payoff is its negative. We expect $a>c$ (swinging at a strike beats taking it) and
+$d>b$ (taking a ball beats chasing it). Section~\ref{sec:payoffs} shows this holds in most but not all states.
+
+\subsection{Imperfect perception}
+The batter does not observe the pitch location. Instead the batter sees a signal that is correct with probability
+$p\in[\tfrac12,1]$: a zone pitch looks like a strike, and a chase pitch looks like a ball, with probability $p$ each.
+A pure strategy is a pair (action if it looks like a strike, action if it looks like a ball), which gives the
+$4\times 2$ game
+
+\begin{center}
+\begin{tabular}{l|cc}
+ & $Z$ & $C$ \\ \hline
+$(S,S)$ & $a$ & $b$ \\
+$(S,T)$ & $pa+(1-p)c$ & $(1-p)b+pd$ \\
+$(T,S)$ & $pc+(1-p)a$ & $(1-p)d+pb$ \\
+$(T,T)$ & $c$ & $d$
+\end{tabular}
+\end{center}
+
+\noindent where $(S,T)$ acts on the signal, $(T,S)$ does the opposite, and $(S,S)$ and $(T,T)$ ignore it.
+
+\subsection{One row can be dropped}
+\begin{proposition}\label{prop:dominated}
+If $p>\tfrac12$ and $d>b$, the strategy $(T,S)$ is never worth playing: playing $(S,S)$ with probability $1-p$ and $(T,T)$
+with probability $p$ does at least as well against a zone pitch and strictly better against a chase pitch.
+\end{proposition}
+\begin{proof}
+Against $Z$ the mixture earns $(1-p)a+pc$, the same as $(T,S)$. Against $C$ it earns $(1-p)b+pd$, which exceeds
+$(T,S)$'s $(1-p)d+pb$ by $(2p-1)(d-b)>0$.
+\end{proof}
+
+\noindent So the batter effectively chooses among three rows: always swing $(S,S)$, act on what you see $(S,T)$, and never swing
+$(T,T)$.
+
+%======================================================================
+\section{Computing the payoffs $a,b,c,d$}\label{sec:payoffs}
+%======================================================================
+
+\subsection{Data}
+We use pitch-level Statcast data for the 2025 regular season, downloaded with \texttt{pybaseball}:
+\NRaw{} pitches in \NGames{} games. Half-innings in the bottom of the ninth or later are dropped because
+walk-offs truncate them, which leaves \NFilt{} pitches. A pitch is a zone pitch if Statcast's \texttt{zone} is 1--9 and a chase pitch
+if it is 11--14. Swings are swinging strikes (including blocked), fouls, foul tips and balls in play; takes are
+balls (including blocked), called strikes and hit-by-pitches. We exclude bunts, pitchouts and automatic
+balls and strikes from the payoff and behavior estimates (they remain in the run-expectancy chains), which leaves
+\NMod{} modeled pitches.
+
+\subsection{Run expectancy and $\Delta ER$}
+Let a state be (outs, base occupancy, balls, strikes), giving $3\times8\times4\times3=288$ states. Its run
+expectancy is the average number of runs the batting team scores from that point to the end of the half-inning:
+\[
+ER(\text{state})=\operatorname{avg}_{\text{all pitches in state}}\big(\text{runs at end of half-inning}-\text{runs at that pitch}\big).
+\]
+The value of a pitch to the batting team is
+\[
+\Delta ER = ER_{\text{post}} - ER_{\text{pre}} + \text{runs scored},
+\]
+where the post state is the state at the next pitch of the half-inning ($ER_{\text{post}}=0$ after the final pitch),
+and runs scored are those between the two pitches. Including the count in the state means a called strike
+or a ball has a value even when the plate appearance continues. Table~\ref{tab:re24} in the appendix reports the
+familiar 24-state (bases--outs) values at the start of a plate appearance; they are in line with published
+tables \citep{tango}.
+
+\subsection{Payoffs by game state}
+The payoffs $a,b,c,d$ of a game state are the mean $\Delta ER$ of the pitches thrown in that state, split by location and action:
+$a$ is the average over zone pitches swung at, $b$ over chase pitches swung at, $c$ over zone pitches taken, and $d$ over chase pitches
+taken. This gives one $2\times2$ payoff table for each of the 288 combinations of count, outs and base state.
+
+Some combinations are rare: 3-0 with the bases loaded and two outs, for example, or a chase pitch swung at on 3-0 (74 all season).
+An average over a handful of pitches is unreliable, so a state is \emph{usable} only if each of its four cells contains at least
+\MinCell{} pitches. \NUsable{} of the 288 states are usable, and together they contain \ShareUsable\% of all pitches. No 3-0 state is
+usable.
+
+Table~\ref{tab:payoffs} and Figure~\ref{fig:payoffs} summarize the payoffs by count, averaged over outs and base states. Taking a
+chase pitch ($d$) generally becomes more valuable with more balls, from $0.04$ runs at 0-0 to $0.26$ at 3-2. Taking a zone pitch
+($c$) is costliest with two strikes ($-0.11$ to $-0.21$), when a called strike ends the plate appearance. In hitter's counts,
+however, swinging at an average zone pitch is often no better than taking it: a called strike still leaves the batter ahead, whereas an average ball in play is worth less than the plate
+appearance already is. Of the usable states, 19 have $a\le c$ and one has $d\le b$; 17 of these 20 are at 2-0, 2-1 or 3-1. In each of these
+20 states the batter has a \emph{dominant strategy}, one that is best whatever the pitcher does (Section~\ref{sec:solve}). We call
+them \emph{dominant-strategy states} and the remaining \NIdent{} states, with \ShareIdent\% of all pitches, \emph{identified}.
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/payoffs.tex}
+\caption{Payoffs by count, averaged over outs and base states (mean $\Delta ER$, runs per pitch). Each count has 24 game states
+(3 outs $\times$ 8 base arrangements). \emph{Enough data}: usable states, with at least \MinCell{} pitches in every cell.
+\emph{$p$ matters}: identified states, which are usable and have $a>c$ and $d>b$. \emph{\% of pitches}: share of the count's
+pitches that fall in identified states.}
+\label{tab:payoffs}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/fig1_payoffs.pdf}
+\caption{Payoffs $a,b,c,d$ by count, averaged over outs and base states (mean $\Delta ER$, runs per pitch). 3-0 (shaded) has no
+usable game state.}
+\label{fig:payoffs}
+\end{figure}
+
+A concern is selection. Batters swing at middle-middle pitches and take edge pitches, so $a$ and $c$ average over somewhat different
+pitches. Umpire behavior also enters $c$ and $d$: taken zone pitches are called strikes 94\% of the time at 3-0 but only 68\% at
+0-2. The umpire effect is part of the real payoff and we keep it; we return to location selection in Section~\ref{sec:discussion}.
+
+%======================================================================
+\section{Solving the game}\label{sec:solve}
+%======================================================================
+
+With the payoffs of Section~\ref{sec:payoffs} in hand, each game state is a concrete game. Let $q$ be the probability that the
+pitcher throws a zone pitch. Each row's expected payoff is then a straight line in $q$; for example, $(S,T)$ earns
+$q\,[pa+(1-p)c]+(1-q)\,[(1-p)b+pd]$. The batter picks the highest line, and the pitcher picks the $q$ that makes the highest line as
+low as possible. Figure~\ref{fig:game} shows this for two states, each solved at its count's $p_{mix}$, the perception implied by batters'
+swing rates (Section~\ref{sec:perception}): 0.74 at 0-0 and 0.83 at 0-2. Because the game has only two columns, this lowest
+point is at $q=0$, at $q=1$, or where two rows cross. At a crossing the batter mixes the two crossing rows in the proportion that
+leaves the pitcher indifferent between $Z$ and $C$, and the pitcher's $q^*$ is the crossing point. In both states of
+Figure~\ref{fig:game} the crossing is between $(S,T)$ and $(S,S)$, at $q^*=0.87$ (0-0) and $q^*=0.75$ (0-2).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_game.pdf}
+\caption{Graphical solution of the game for two game states (0-0 and 0-2, bases empty, no outs), each at its count's $p_{mix}$ (0.74 and 0.83). Each line is one
+row of the table as a function of the pitcher's zone rate $q$. The batter picks the highest line (gray), and the pitcher picks the
+$q^*$ that minimizes it. $(T,S)$ (dashed) is never the best row.}
+\label{fig:game}
+\end{figure}
+
+\paragraph{Swing rates.} To compare the model with data we need the swing rates it implies. If the batter plays $(S,S)$, $(S,T)$
+and $(T,T)$ with probabilities $x_{SS}$, $x_{ST}$ and $x_{TT}$, then
+\[
+s_Z=\Pr(\text{swing}\mid Z)=x_{SS}+p\,x_{ST},\qquad s_C=\Pr(\text{swing}\mid C)=x_{SS}+(1-p)\,x_{ST}.
+\]
+These are the quantities Statcast records: the zone-swing and chase-swing rates.
+
+We solve every state on a grid of $p$ from 0.5 to 0.999 in steps of 0.001. We checked the solver against a linear-programming
+solution of the full $4\times2$ game on 4,000 random payoff tables, half with arbitrary payoff orderings; the two agree in every case.
+
+\paragraph{Dominant-strategy states.} If $a\le c$ and $d>b$, then never swinging $(T,T)$ is the best row whatever the pitcher
+does: it is a dominant strategy. The batter plays it in equilibrium, the pitcher throws strikes ($q^*=1$ whenever $c<d$), and $p$ has
+no effect on equilibrium play, so perception cannot be estimated from equilibrium. Likewise, if $d\le b$ and $a>c$, always swinging
+$(S,S)$ is dominant. Of the 20 dominant-strategy states, 19 are of the first kind and one of the second. The equilibrium analysis below therefore uses the
+\NIdent{} identified states.
+
+%======================================================================
+\section{How well do batters see? Estimating $p$}\label{sec:perception}
+%======================================================================
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/fig3_behavior.pdf}
+\caption{Observed zone rate $q$ and batter swing rates on zone ($s_Z$) and chase ($s_C$) pitches by count.}
+\label{fig:behavior}
+\end{figure}
+
+Figure~\ref{fig:behavior} shows the observed behavior. League-wide, pitchers throw \LeagueQ{} of pitches in the zone;
+batters swing at \LeagueSZ{} of zone pitches and \LeagueSC{} of chase pitches. Swing rates rise sharply with strikes
+and fall with balls; the extreme is 3-0, where batters swing at only 12\% of zone pitches.
+
+We estimate $p$ in two ways that use behavior alone.
+
+\paragraph{Balanced accuracy, $p_{obs}$.} If batters always acted on their signal ($(S,T)$), then $s_Z=p$ and $1-s_C=p$, and
+\[
+p_{obs}=\tfrac12\big(s_Z+(1-s_C)\big)
+\]
+estimates $p$. This is the direct answer to ``how often do batters make the right call?''
+
+\paragraph{Mixed-strategy perception, $p_{mix}$.} Batters do not always act on their signal: with two strikes they also
+swing at pitches that look like balls, and in hitter's counts they take pitches that look like strikes. In the model this is
+mixing $(S,T)$ with $(S,S)$ or with $(T,T)$, which is exactly what equilibrium play looks like. Suppose the batter plays $(S,T)$ with
+probability $w$. If the rest is $(S,S)$, then $1-s_Z=w(1-p)$ and $1-s_C=wp$; if the rest is $(T,T)$, then $s_Z=wp$ and $s_C=w(1-p)$.
+Either way $p$ can be read off the observed swing rates:
+\[
+p_{mix}=\begin{cases}
+s_Z/(s_Z+s_C) & \text{if } s_Z+s_C\le1 \quad\text{(mixing with never swing)},\\[2pt]
+(1-s_C)/\big((1-s_Z)+(1-s_C)\big) & \text{otherwise} \quad\text{(mixing with always swing)}.
+\end{cases}
+\]
+
+\begin{proposition}\label{prop:lower}
+If the batter plays $(S,T)$ with probability $w$ and the rest of the time always swings or never swings, then
+$p_{obs}=\tfrac12+w\,(p-\tfrac12)$. Hence $p_{obs}\le p$, with equality only when $w=1$.
+\end{proposition}
+\begin{proof}
+Substitute the swing rates above into $p_{obs}=\tfrac12(s_Z+1-s_C)$; in both cases $s_Z+1-s_C=1+w(2p-1)$.
+\end{proof}
+
+Raw accuracy is therefore $p$ pulled toward $\tfrac12$ by however often the batter departs from acting on the signal, and
+$p_{mix}$ removes that drift. Across counts,
+$p_{obs}$ ranges from 0.54 (3-0) to 0.77 (0-2), whereas $p_{mix}$ is much more stable: 0.73--0.75 in counts without
+two strikes (0.80 at 3-0) and 0.83--0.84 in counts with two strikes (Figure~\ref{fig:pest}, Table~\ref{tab:perception}). The
+pitch-weighted averages are $p_{obs}=\PObs$ and $p_{mix}=\PEdge$. In the model $p$ is a fixed property of the batter, so the
+two-strike jump in $p_{mix}$ cannot come from strategy. It suggests either that batters concentrate harder with two strikes or that
+two-strike swing decisions are not simple mixes of acting on the signal and always swinging.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/fig4_p_estimates.pdf}
+\caption{Three estimates of perception by count: balanced accuracy $p_{obs}$, mixed-strategy perception
+$p_{mix}$ (both from all pitches in the count), and the equilibrium fit $p^*$ of Section~\ref{sec:equilibrium}. 3-0 (shaded)
+has no usable game state, so $p^*$ is not defined for it.}
+\label{fig:pest}
+\end{figure}
+
+%======================================================================
+\section{How close is MLB to equilibrium?}\label{sec:equilibrium}
+%======================================================================
+
+For each identified state and each $p$ we solve the game and compare the equilibrium prediction $(q^*,s_Z^*,s_C^*)$ with the
+state's observed $(q,s_Z,s_C)$; the distance is the sum of squared differences (SSE) over the three rates. To report results by
+count, we average the equilibrium predictions over the count's identified states, weighting each state by its number of pitches, and
+average the observed rates with the same weights. A count's $p^*$ minimizes the pitch-weighted SSE over its states, and the pooled
+$p^*$ minimizes it over all \NIdent{} identified states.
+
+\subsection{Equilibrium as a function of $p$}
+Figure~\ref{fig:curves} plots the equilibrium as a function of $p$. Better vision pushes the equilibrium toward
+more zone pitches. Against a batter who reliably lays off balls, a chase pitch is mostly a gift, because $d$ is large.
+At 0-0, for example, the average $q^*$ rises from 0.68 at $p=\tfrac12$ to 0.95 as $p\to1$.
+
+The central finding is that, in all eleven counts with identified states, \emph{no} value of $p$ produces a zone rate as low as
+MLB's. At 0-0 the lowest achievable equilibrium zone rate is 0.68 against an observed 0.55; at 2-1 it is 0.92 against 0.58. The
+closest counts are 0-2 (0.37 against 0.32) and 1-2 (0.42 against 0.38).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_eq_curves.pdf}
+\caption{Equilibrium zone rate and swing rates (solid) as functions of batter perception $p$, against MLB values (dashed, same
+color), for the eleven counts with identified states; the panel title gives the number of identified states in each count. Each
+curve is the pitch-weighted average of the equilibria of the count's identified states, and the MLB values are averaged the same
+way. The solid vertical line and its label mark the count's best-fitting $p^*$; the dotted line marks $p_{mix}$. Small steps in a
+curve are regime switches in individual states.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{The $p^*$ that most closely resembles MLB}
+Because the equilibrium zone rate overshoots MLB's for every $p$, the fit pushes $p^*$ toward the uninformative boundary, which
+minimizes the overshoot. Per-count estimates are clearly interior only at 0-2 ($p^*=0.67$), 1-2 (0.66) and 2-2 (0.60); at 0-1,
+1-1, 3-1 and 3-2 they stay close to the boundary (0.53--0.55), and at 0-0, 1-0, 2-0 and 2-1 they sit on it. The pooled estimate is
+\[
+p^*=\PStar,
+\]
+far below both behavioral estimates ($p_{obs}=\PObs$, $p_{mix}=\PEdge$). Read literally, MLB play looks like the equilibrium of
+a game in which batters can barely see the ball, which is inconsistent with how selectively they actually swing.
+
+Equilibrium batters also chase much more than MLB batters (Figure~\ref{fig:fit}). With $d$ that large, the batter can keep the
+pitcher indifferent only by swinging at a lot of chase pitches. In nine of the eleven counts (all but 0-2 and 1-2), MLB batters
+chase less than in any equilibrium: at 0-0, 15.7\% against at least 45\%. The fit is best at 0-2, 1-2 and 2-2 (SSE 0.084, 0.093
+and 0.128) and worst at 2-0, 2-1 and 1-0 (0.526, 0.443 and 0.358).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig6_fit.pdf}
+\caption{Equilibrium predictions at each count's $p^*$ against MLB observations (both averaged over the count's identified states),
+for the eleven counts with identified states. Points on the diagonal would be a perfect fit. Equilibrium overshoots the zone rate
+and, above all, the chase-swing rate.}
+\label{fig:fit}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/perception.tex}
+\caption{Perception estimates and equilibrium fit by count. $p_{obs}$ and $p_{mix}$ use all pitches in the count; the observed and
+equilibrium rates are pitch-weighted averages over the count's identified states, and SSE is the pitch-weighted average over
+those states of the squared differences between equilibrium and observed $(q,s_Z,s_C)$. $^\dagger$Pooled: pitch-weighted averages
+for $p_{obs}$ and $p_{mix}$, and the pooled fit over all identified states for $p^*$.}
+\label{tab:perception}
+\end{table}
+
+\subsection{How outs change the equilibrium}\label{sec:outs}
+Because every game state has its own payoffs, the model also predicts how play should change with the number of outs.
+Figure~\ref{fig:outs} compares equilibrium play, with each count solved at its $p_{mix}$, with MLB play, by count and outs. With no outs or one out the equilibrium is usually nearly the same, but with two outs it shifts: in every count with data at
+both zero and two outs, pitchers should throw fewer strikes (at 0-0, a zone rate of 0.73 against 0.87 with no outs; at 1-0, 0.77
+against 0.96) and batters should chase less (at 0-0, 0.40 against 0.58). The payoffs explain why. With two outs a ball is worth much less to the batter, because a walk
+only matters if the inning continues: $d$ falls from 0.047 runs with no outs to 0.024 with two outs at 0-0, and from 0.34 to 0.14 at
+3-2. A ball therefore costs the pitcher less, and the pitcher can afford more chase pitches.
+
+MLB play barely responds to outs. Across the three out levels, the observed zone rate and swing rates in a count differ by at most
+6 percentage points, and typically by 1--2, whereas the equilibrium rates differ typically by 5--15 points and by up to 56. Pitchers
+and batters behave almost the same with two outs as with none, even though the stakes of a ball are roughly halved.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig7_outs.pdf}
+\caption{Zone rate and swing rates by count and number of outs: equilibrium at each count's $p_{mix}$ (top) and MLB 2025 (bottom). Each point
+averages the count's identified base states for that number of outs, weighted by pitches. Lines join counts with the same number
+of balls. 3-0 has no usable state, and 3-1 has identified states only with two outs.}
+\label{fig:outs}
+\end{figure}
+
+\subsection{How far is MLB from a best response?}\label{sec:exploit}
+A complementary measure of distance from equilibrium is exploitability: how much each side could gain by best-responding to the
+other's observed behavior in each usable state, holding that state's payoffs fixed. Given MLB swing rates, a zone pitch earns the
+batter $s_Z\,a+(1-s_Z)\,c$ and a chase pitch $s_C\,b+(1-s_C)\,d$; the pitcher's gain is the observed average minus the smaller of the two. The
+batter's gain is the payoff of the best row of the table against MLB's $q$, evaluated at the batter's own $p_{mix}$ in that state so
+that observed behavior is consistent with the model, minus the observed payoff. Figure~\ref{fig:exploit} averages both by count.
+
+Weighted by pitches, a pitcher who best-responded to MLB batters would save \PitcherGain{} runs per 100 pitches, and a batter who
+best-responded to MLB pitchers would gain \BatterGain. In states covering \ShareZoneBR\% of pitches the pitcher's best response is to
+throw more strikes. The main exception is 0-2, where batters already chase so often that the best response in most states is even
+more chase pitches. The gains are largest in hitter's counts and full counts (4.1--6.0 runs per 100 pitches at 2-0, 2-1, 3-1 and 3-2)
+and smallest in pitcher's counts (0.5 at 0-2, 0.6 at 1-2). Taken literally, the pitcher figure is implausibly large, roughly three
+runs per team per game. We read it as a measure of model misspecification rather than of foregone runs (Section~\ref{sec:discussion}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/fig8_exploitability.pdf}
+\caption{Gain from best-responding to the other side's observed behavior, holding each state's payoffs fixed, averaged over the
+count's usable states. 3-0 has no usable state.}
+\label{fig:exploit}
+\end{figure}
+
+%======================================================================
+\section{Robustness}\label{sec:robust}
+%======================================================================
+
+Table~\ref{tab:robust} reports the pooled $p^*$ under three alternative choices. Requiring at least 100 pitches in every cell
+keeps 96 states (84\% of pitches) and gives $p^*=\PStarHundred$. Ignoring outs and base state altogether, with one game per count,
+gives $p^*=\PStarCount$. Fitting the dominant-strategy states as well leaves $p^*$ at \PStarAll, because their equilibrium does not depend
+on $p$. The conclusion that the best-fitting perception sits near $\tfrac12$, far below the behavioral estimates, does not depend
+on these choices.
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/robustness.tex}
+\caption{Pooled $p^*$ under alternative specifications. Games are game states (or counts, for the count-only specification) that
+enter the fit; \% pitches is their share of all modeled pitches.}
+\label{tab:robust}
+\end{table}
+
+%======================================================================
+\section{Discussion}\label{sec:discussion}
+%======================================================================
+
+The model gives a clear answer to whether MLB plays to equilibrium: not in this game. In most counts batters are more selective, and
+pitchers throw fewer strikes, than any equilibrium allows. As a result, the $p^*$ that best reproduces MLB sits near $\tfrac12$, while batters' behavior
+implies $p$ near $\PEdge$. Three features of the model probably account for most of the gap.
+
+\begin{enumerate}
+\item \textbf{Payoffs are averages.} The model treats every zone pitch as identical. In reality the marginal zone pitch a pitcher would add
+is not an average one: as pitchers throw more strikes, their zone pitches move toward the middle of the plate and get hit harder.
+Payoffs are then concave in $q$, not linear, which is exactly the force that would justify a lower zone rate than our model
+recommends. The same logic applies to batters, who swing at the zone pitches they judge hittable, so $a$ and $c$ partly
+compare different pitches. Splitting by game state already leaves some cells thin, which rules out also correcting for location
+within the zone.
+\item \textbf{Binary location.} A pitch 1~inch off the plate and one in the dirt are both ``chase'', yet they differ greatly in how they
+look and in what happens when they are swung at. A continuous-location model in which perception is worse near the edges would
+nest ours.
+\item \textbf{One $p$ for everyone.} We assume one $p$ for every batter, pitcher and pitch type. In reality perception varies by
+batter and by pitch (a slider is harder to read than a fastball), and pitchers choose pitches partly to degrade it.
+\end{enumerate}
+
+\noindent Two smaller caveats apply. Run values are computed from observed continuation play rather than equilibrium continuation play, which is standard in run-value
+work. And we analyze a single season. The analysis code runs end to end from the raw download, so adding seasons is straightforward.
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+
+A two-action perception game, calibrated with run expectancy, turns the question ``how well do batters see the strike zone?'' into
+something measurable. Dropping the dominated strategy leaves a small game with a graphical solution, and the batter's equilibrium
+mixing gives a perception estimate,
+$p_{mix}\approx\PEdge$, that corrects the downward bias of raw accuracy ($p_{obs}\approx\PObs$). Asking which $p$ makes equilibrium look
+like MLB gives $p^*\approx\PStar$, at the edge of uninformative perception. The wide gap between how well batters appear to see and the
+perception that would rationalize MLB as an equilibrium is the paper's main result. It indicates that pitchers' willingness to throw
+half their pitches outside the zone, and batters' selectivity, depend on more than a single strike-or-ball signal.
+
+%======================================================================
+\begin{thebibliography}{9}
+\bibitem[Chiappori et al.(2002)]{chiappori}
+P.-A. Chiappori, S. Levitt and T. Groseclose (2002). Testing mixed-strategy equilibria when players are heterogeneous: the case
+of penalty kicks in soccer. \emph{American Economic Review} 92(4), 1138--1151.
+\bibitem[Green and Swets(1966)]{greenswets}
+D. M. Green and J. A. Swets (1966). \emph{Signal Detection Theory and Psychophysics}. Wiley.
+\bibitem[Kovash and Levitt(2009)]{kovash}
+K. Kovash and S. Levitt (2009). Professionals do not play minimax: evidence from Major League Baseball and the National
+Football League. NBER Working Paper 15347.
+\bibitem[Tango et al.(2007)]{tango}
+T. Tango, M. Lichtman and A. Dolphin (2007). \emph{The Book: Playing the Percentages in Baseball}. Potomac Books.
+\bibitem[Walker and Wooders(2001)]{walker}
+M. Walker and J. Wooders (2001). Minimax play at Wimbledon. \emph{American Economic Review} 91(5), 1521--1538.
+\bibitem[Weinstein-Gould(2009)]{weinsteingould}
+J. Weinstein-Gould (2009). Keeping the hitter off balance: mixed strategies in baseball. \emph{Journal of Quantitative Analysis in
+Sports} 5(4).
+\end{thebibliography}
+
+\appendix
+\section{Run expectancy}
+\begin{table}[!htbp]
+\centering\small
+\input{tables/re24.tex}
+\caption{Run expectancy at the start of a plate appearance (0-0 count) by base occupancy and outs, MLB 2025, excluding bottom
+of the ninth and later.}
+\label{tab:re24}
+\end{table}
+
+\section{Optimal strategies by game state}\label{app:strategies}
+Table~\ref{tab:strategies} lists the equilibrium of every usable game state (count, outs and base occupancy), solving each state's
+game at the perception $p_{mix}$ of its count. The batter's strategy is reported as a mix of the three rows that are ever worth
+playing (Proposition~\ref{prop:dominated}); in every state the equilibrium needs at most two of them. In the dominant-strategy
+states (marked $^\dagger$) the batter's play is pure and $p$ does not matter. 3-0 has no usable state and is omitted.
+
+{\small\setlength{\tabcolsep}{5pt}
+\input{tables/strategies.tex}
+}
+
+\end{document}
