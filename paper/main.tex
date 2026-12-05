@@ -58,8 +58,7 @@ Our model is deliberately minimal. In each game state (count, outs and runners o
 or chase ($C$); the batter receives a signal that is correct with probability $p$ and chooses an action conditional on it.
 Payoffs come from run expectancy: the change in expected runs caused by each pitch outcome, which we estimate from
 Statcast data separately for every game state. The setup is similar in spirit to work that tests mixed-strategy
-equilibrium with sports data, including penalty kicks \citep{chiappori}, tennis serves \citep{walker}, and
-pitch selection in baseball \citep{kovash,weinsteingould}. Its information structure is that of signal detection
+equilibrium in baseball pitch selection \citep{kovash,weinsteingould}. Its information structure is that of signal detection
 theory \citep{greenswets}.
 
 The rest of the paper proceeds as follows. Section~\ref{sec:model} sets up the game and shows that one of the batter's four
@@ -126,7 +125,7 @@ $(T,T)$.
 %======================================================================
 
 \subsection{Data}
-We use pitch-level Statcast data for the 2025 regular season, downloaded with \texttt{pybaseball}:
+We use pitch-level Statcast data \citep{statcast} for the 2025 regular season, downloaded with \texttt{pybaseball} \citep{ledoux_pybaseball}:
 \NRaw{} pitches in \NGames{} games. Half-innings in the bottom of the ninth or later are dropped because
 walk-offs truncate them, which leaves \NFilt{} pitches. A pitch is a zone pitch if Statcast's \texttt{zone} is 1--9 and a chase pitch
 if it is 11--14. Swings are swinging strikes (including blocked), fouls, foul tips and balls in play; takes are
@@ -452,18 +451,17 @@ half their pitches outside the zone, and batters' selectivity, depend on more th
 
 %======================================================================
 \begin{thebibliography}{9}
-\bibitem[Chiappori et al.(2002)]{chiappori}
-P.-A. Chiappori, S. Levitt and T. Groseclose (2002). Testing mixed-strategy equilibria when players are heterogeneous: the case
-of penalty kicks in soccer. \emph{American Economic Review} 92(4), 1138--1151.
 \bibitem[Green and Swets(1966)]{greenswets}
 D. M. Green and J. A. Swets (1966). \emph{Signal Detection Theory and Psychophysics}. Wiley.
 \bibitem[Kovash and Levitt(2009)]{kovash}
 K. Kovash and S. Levitt (2009). Professionals do not play minimax: evidence from Major League Baseball and the National
 Football League. NBER Working Paper 15347.
+\bibitem[LeDoux and Schorr(2024)]{ledoux_pybaseball}
+J.~LeDoux and M.~Schorr (2024). \emph{pybaseball}, version 2.2.7. Computer software. Available: \url{https://github.com/jldbc/pybaseball}.
+\bibitem[{Major League Baseball}(2026)]{statcast}
+Major League Baseball. ``Statcast,'' Baseball Savant. Available: \url{https://baseballsavant.mlb.com/}. Accessed Dec.~4, 2026.
 \bibitem[Tango et al.(2007)]{tango}
 T. Tango, M. Lichtman and A. Dolphin (2007). \emph{The Book: Playing the Percentages in Baseball}. Potomac Books.
-\bibitem[Walker and Wooders(2001)]{walker}
-M. Walker and J. Wooders (2001). Minimax play at Wimbledon. \emph{American Economic Review} 91(5), 1521--1538.
 \bibitem[Weinstein-Gould(2009)]{weinsteingould}
 J. Weinstein-Gould (2009). Keeping the hitter off balance: mixed strategies in baseball. \emph{Journal of Quantitative Analysis in
 Sports} 5(4).
